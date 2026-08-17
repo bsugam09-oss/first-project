@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blob HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF7EB6;
+    --peach:#FFC978;
+    --lavender:#C9A6FF;
+    --mint:#8FE3C0;
+    --sky:#7ECBFF;
+    --cream:#FFF8F0;
+    --ink:#2E2A3A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#E7F6FF 0%,#FFF3E0 50%,#F3E7FF 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  h1,h2,.display{ font-family:'Baloo 2', sans-serif; }
+
+  #floaties{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .floaty{ position:absolute; opacity:0.5; animation:drift linear infinite; user-select:none; }
+  @keyframes drift{ 0%{ transform:translateY(110vh) rotate(0deg);} 100%{ transform:translateY(-10vh) rotate(360deg);} }
+
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
+
+  header{ text-align:center; padding:50px 24px 10px; }
+  .badge{
+    font-family:'Baloo 2';
+    background:var(--cream);
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:8px 20px;
+    font-size:0.85rem;
+    box-shadow:4px 4px 0 var(--ink);
+    display:inline-block;
+    margin-bottom:20px;
+  }
+  header h1{ font-size:clamp(2.2rem,7vw,3.4rem); font-weight:800; margin-bottom:10px; }
+  header p{ color:#5C5468; max-width:460px; margin:0 auto; }
+
+  /* PET STAGE */
+  .stage{
+    max-width:520px;
+    margin:40px auto 10px;
+    background:var(--cream);
+    border:2px solid var(--ink);
+    border-radius:28px;
+    box-shadow:7px 7px 0 var(--ink);
+    padding:36px 24px 28px;
+    text-align:center;
+  }
+  #blobWrap{
+    height:200px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    margin-bottom:12px;
+    cursor:pointer;
+    user-select:none;
+  }
+  #blob{
+    width:150px;
+    height:130px;
+    background:var(--mint);
+    border:3px solid var(--ink);
+    border-radius:50% 50% 45% 45% / 60% 60% 40% 40%;
+    position:relative;
+    animation:idle 2.4s ease-in-out infinite;
+    transition:background 0.3s ease;
+  }
+  @keyframes idle{ 0%,100%{ transform:translateY(0) scaleX(1);} 50%{ transform:translateY(-6px) scaleX(1.02);} }
+  .squish{ animation:squish 0.35s ease !important; }
+  @keyframes squish{ 0%{transform:scale(1,1);} 40%{transform:scale(1.15,0.8);} 100%{transform:scale(1,1);} }
+  .eye{
+    position:absolute; width:14px; height:14px; background:var(--ink); border-radius:50%;
+    top:44px;
+  }
+  .eye.left{ left:42px; }
+  .eye.right{ right:42px; }
+  #mouth{
+    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+    width:34px; height:14px; border-bottom:4px solid var(--ink); border-radius:0 0 20px 20px;
+  }
+  #blobName{ font-size:1.3rem; margin-bottom:16px; }
+
+  .stats{ display:flex; gap:14px; margin-bottom:20px; flex-wrap:wrap; justify-content:center; }
+  .stat{ flex:1; min-width:130px; text-align:left; }
+  .stat .lbl{ font-size:0.8rem; font-weight:700; margin-bottom:5px; display:flex; justify-content:space-between; }
+  .bar{ height:12px; border-radius:999px; background:#E7E2D8; border:2px solid var(--ink); overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:999px; transition:width 0.3s ease; }
+  #happyFill{ background:var(--pink); }
+  #energyFill{ background:var(--sky); }
+
+  .action-row{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn{
+    font-family:'Baloo 2'; font-weight:700; font-size:0.95rem;
+    background:var(--pink); color:white; border:2px solid var(--ink);
+    border-radius:999px; padding:12px 22px; cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink); transition:transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+  .btn:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  .btn.mint{ background:var(--mint); }
+  .btn.peach{ background:var(--peach); }
+  .btn.lavender{ background:var(--lavender); }
+
+  #blobQuote{
+    margin-top:18px; font-family:'Baloo 2'; font-size:1rem; min-height:28px;
+  }
+
+  /* JOKE MACHINE */
+  section{ padding:60px 0; text-align:center; }
+  section h2{ font-size:clamp(1.6rem,5vw,2.2rem); margin-bottom:8px; }
+  section .sub{ color:#5C5468; margin-bottom:30px; }
+  .joke-box{
+    background:var(--cream); border:2px solid var(--ink); border-radius:20px;
+    box-shadow:6px 6px 0 var(--ink); padding:30px; max-width:520px; margin:0 auto 24px;
+    min-height:90px; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:1.05rem;
+  }
+
+  /* CHAOS BUTTON */
+  .chaos-btn{
+    font-family:'Baloo 2'; font-weight:800; font-size:1.2rem;
+    background:linear-gradient(90deg,var(--pink),var(--lavender));
+    color:white; border:3px solid var(--ink); border-radius:999px;
+    padding:20px 40px; cursor:pointer;
+    box-shadow:6px 6px 0 var(--ink);
+    transition:transform 0.12s ease;
+  }
+  .chaos-btn:hover{ transform:scale(1.05) rotate(-1deg); }
+  .chaos-btn:active{ transform:scale(0.96); }
+
+  #achievement{
+    position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-120%);
+    background:var(--ink); color:white; font-family:'Baloo 2'; font-weight:700;
+    padding:12px 24px; border-radius:999px; z-index:80;
+    transition:transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    white-space:nowrap;
+  }
+  #achievement.show{ transform:translateX(-50%) translateY(0); }
+
+  footer{ text-align:center; padding:40px 24px 60px; color:#5C5468; font-size:0.9rem; }
+
+  #confetti{ position:fixed; inset:0; pointer-events:none; z-index:50; }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div id="floaties"></div>
+<canvas id="confetti"></canvas>
+<div id="achievement">🏆 Achievement unlocked!</div>
+
+<header>
+  <span class="badge">100% pointless, 100% fun</span>
+  <h1>Welcome to Blob HQ 🫧</h1>
+  <p>A tiny website whose only job is to waste your time in a delightful way. Poke things. See what happens.</p>
+</header>
+
+<section>
+  <div class="stage">
+    <div id="blobWrap">
+      <div id="blob">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div id="mouth"></div>
+      </div>
+    </div>
+    <div id="blobName" class="display">Gerald the Blob</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="lbl"><span>Happiness</span><span id="happyNum">50%</span></div>
+        <div class="bar"><div class="bar-fill" id="happyFill" style="width:50%;"></div></div>
+      </div>
+      <div class="stat">
+        <div class="lbl"><span>Energy</span><span id="energyNum">50%</span></div>
+        <div class="bar"><div class="bar-fill" id="energyFill" style="width:50%;"></div></div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn" onclick="pet()">👋 Pet</button>
+      <button class="btn mint" onclick="feed()">🍪 Feed</button>
+      <button class="btn peach" onclick="tickle()">😆 Tickle</button>
+      <button class="btn lavender" onclick="nap()">😴 Nap</button>
+    </div>
+    <div id="blobQuote">Click Gerald or try the buttons above.</div>
+  </div>
+</section>
+
+<section id="jokes">
+  <div class="wrap">
+    <h2>Bad joke dispenser</h2>
+    <p class="sub">Guaranteed to make you groan at least a little.</p>
+    <div class="joke-box" id="jokeText">Why don't scientists trust atoms? Because they make up everything.</div>
+    <button class="btn peach" onclick="newJoke()">Tell me another 😄</button>
+  </div>
+</section>
+
+<section id="chaos">
+  <div class="wrap">
+    <h2>The Big Red-ish Button</h2>
+    <p class="sub">It doesn't do anything important. That's kind of the point.</p>
+    <button class="chaos-btn" onclick="chaos()">🎉 PRESS FOR CHAOS</button>
+  </div>
+</section>
+
+<footer>made with unreasonable amounts of enthusiasm ✨</footer>
+
+<script>
+  // Floating background bits
+  const floatiesEl = document.getElementById('floaties');
+  const bits = ['✨','🫧','⭐','🍬','💫','🎈'];
+  for(let i=0;i<20;i++){
+    const el = document.createElement('span');
+    el.className='floaty';
+    el.textContent = bits[Math.floor(Math.random()*bits.length)];
+    el.style.left = Math.random()*100+'vw';
+    el.style.fontSize = (1+Math.random()*1.6)+'rem';
+    el.style.animationDuration = (10+Math.random()*14)+'s';
+    el.style.animationDelay = (-Math.random()*20)+'s';
+    floatiesEl.appendChild(el);
+  }
+
+  // Blob state
+  let happy = 50, energy = 50;
+  const blob = document.getElementById('blob');
+  const mouth = document.getElementById('mouth');
+  const quoteEl = document.getElementById('blobQuote');
+  const colors = ['#8FE3C0','#7ECBFF','#FFC978','#FF7EB6','#C9A6FF'];
+
+  const quotes = {
+    pet: ["Mmm, more of that please.","Gerald approves.","*happy blob noises*"],
+    feed: ["Nom nom nom.","Gerald has achieved peak happiness.","10/10 snack, would eat again."],
+    tickle: ["HHHHH— stop— HHHH—","Gerald is wheezing.","This blob cannot handle tickles."],
+    nap: ["Zzz...","Gerald is recharging.","Shh, blob is sleeping."],
+    click: ["Boop!","Hi!","That tickled a little.","Gerald wiggles."]
+  };
+
+  function say(list){
+    quoteEl.textContent = list[Math.floor(Math.random()*list.length)];
+  }
+
+  function updateStats(){
+    happy = Math.max(0, Math.min(100, happy));
+    energy = Math.max(0, Math.min(100, energy));
+    document.getElementById('happyFill').style.width = happy+'%';
+    document.getElementById('energyFill').style.width = energy+'%';
+    document.getElementById('happyNum').textContent = happy+'%';
+    document.getElementById('energyNum').textContent = energy+'%';
+    // mouth curve reflects happiness
+    if(happy > 65){
+      mouth.style.borderRadius = '0 0 20px 20px';
+      mouth.style.width = '40px';
+    } else if(happy < 30){
+      mouth.style.borderRadius = '20px 20px 0 0';
+      mouth.style.marginTop = '10px';
+      mouth.style.width = '30px';
+    } else {
+      mouth.style.borderRadius = '0';
+      mouth.style.width = '30px';
+      mouth.style.marginTop = '0';
+    }
+    if(happy >= 100) unlock('Max Happiness!');
+    if(energy <= 0) unlock('Gerald is Tired');
+  }
+
+  function squishBlob(color){
+    blob.classList.remove('squish'); void blob.offsetWidth; blob.classList.add('squish');
+    if(color) blob.style.background = color;
+  }
+
+  function pet(){ happy += 8; squishBlob('#8FE3C0'); say(quotes.pet); updateStats(); }
+  function feed(){ happy += 12; energy += 10; squishBlob('#FFC978'); say(quotes.feed); updateStats(); }
+  function tickle(){ happy += 5; energy -= 8; squishBlob('#FF7EB6'); say(quotes.tickle); updateStats(); burstConfetti(20); }
+  function nap(){ energy += 25; happy += 2; squishBlob('#C9A6FF'); say(quotes.nap); updateStats(); }
+
+  document.getElementById('blobWrap').addEventListener('click', (e)=>{
+    if(e.target.closest('button')) return;
+    squishBlob(colors[Math.floor(Math.random()*colors.length)]);
+    say(quotes.click);
+    happy += 2;
+    updateStats();
+  });
+
+  updateStats();
+
+  // Achievements
+  let unlocked = new Set();
+  function unlock(name){
+    if(unlocked.has(name)) return;
+    unlocked.add(name);
+    const el = document.getElementById('achievement');
+    el.textContent = '🏆 ' + name;
+    el.classList.add('show');
+    setTimeout(()=> el.classList.remove('show'), 2200);
+  }
+
+  // Jokes
+  const jokes = [
+    "Why don't scientists trust atoms? Because they make up everything.",
+    "I told my computer I needed a break, and it said no problem — it froze immediately.",
+    "Why did the scarecrow win an award? He was outstanding in his field.",
+    "I'm reading a book about anti-gravity. It's impossible to put down.",
+    "Why do programmers prefer dark mode? Because light attracts bugs.",
+    "I used to be a banker, but I lost interest.",
+    "What do you call a fish with no eyes? A fsh.",
+    "Parallel lines have so much in common. It's a shame they'll never meet.",
+    "I'm on a seafood diet. I see food, and I eat it.",
+    "Why did the bicycle fall over? It was two-tired."
+  ];
+  let lastJoke = -1;
+  function newJoke(){
+    let i;
+    do { i = Math.floor(Math.random()*jokes.length); } while(i === lastJoke);
+    lastJoke = i;
+    document.getElementById('jokeText').textContent = jokes[i];
+    if(!unlocked.has('Joke Enjoyer') && Math.random() < 0.3) unlock('Joke Enjoyer');
+  }
+
+  // Chaos button
+  const chaosMessages = [
+    "You pressed it. Nothing exploded. Somehow.",
+    "Congratulations, absolutely nothing happened.",
+    "Gerald is proud of you for this.",
+    "That felt important, right?",
+    "Achievement: pressed a button for no reason."
+  ];
+  function chaos(){
+    burstConfetti(150);
+    document.body.style.transition = 'transform 0.15s ease';
+    document.body.style.transform = 'rotate(-1deg)';
+    setTimeout(()=> document.body.style.transform = 'rotate(0deg)', 150);
+    unlock('Chaos Agent');
+    say([chaosMessages[Math.floor(Math.random()*chaosMessages.length)]]);
+  }
+
+  // Confetti
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  let particles = [];
+  const confettiColors = ['#FF7EB6','#FFC978','#C9A6FF','#8FE3C0','#7ECBFF'];
+
+  function burstConfetti(amount){
+    for(let i=0;i<amount;i++){
+      particles.push({
+        x: canvas.width/2 + (Math.random()-0.5)*200,
+        y: canvas.height/2,
+        vx: (Math.random()-0.5)*14,
+        vy: (Math.random()-1.4)*14,
+        size: 5+Math.random()*6,
+        color: confettiColors[Math.floor(Math.random()*confettiColors.length)],
+        rot: Math.random()*360,
+        vrot: (Math.random()-0.5)*10,
+        life: 100
+      });
+    }
+    if(!animating){ animating = true; animate(); }
+  }
+
+  let animating = false;
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot; p.life -= 1.2;
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(p.life/100,0);
+      ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+      ctx.restore();
+    });
+    particles = particles.filter(p=>p.life>0 && p.y < canvas.height+50);
+    if(particles.length>0){ requestAnimationFrame(animate); }
+    else { animating = false; ctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+</script>
+
+</body>
+</html>
